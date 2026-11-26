@@ -114,8 +114,8 @@ def neg_gradient(f, y):
     """r_i = - d/df log(1 + exp(-y_i f)) at f = f_i (your formula from 2.1): the residual
     between the 0/1 label and the predicted probability sigma(f_i).
     Must not overflow for large |f|."""
-    # TODO: implement
-    raise NotImplementedError
+    z = y * f
+    return y * np.exp(-np.maximum(z, 0)) / (1.0 + np.exp(-np.abs(z)))
 
 
 def boost(X, y, rounds, nu):
