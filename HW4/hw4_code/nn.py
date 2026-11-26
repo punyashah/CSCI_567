@@ -86,8 +86,29 @@ def backward(params, Xs, Zs, y, act):
     as an (n, 1) matrix. Then for l = L..1:  Delta_l = (Delta_{l+1} W_{l+1}^T) * g'(Z_l),
     and for every l:  dW_l = X_{l-1}^T Delta_l,  db_l = column sums of Delta_l.
     Compute sigma(Z_{L+1}) without overflow."""
-    # TODO: implement
-    raise NotImplementedError
+    
+    g_prime = ACTS[act][1]
+    n = y.shape[0]
+    n_layers = len(params) // 2
+    z = Zs[-1]
+
+    sigmoid = np.where(
+        z >= 0,
+        1.0 / (1.0 + np.exp(-z)),
+        np.exp(z) / (1.0 + np.exp(z)),
+    )
+
+    delta = (sigmoid - y.reshape(n, 1)) / n
+    grads = [None] * len(params)
+
+    for l in range(n_layers, 0, -1):
+        grads[2 * (l - 1)] = Xs[l - 1].T @ delta
+        grads[2 * (l - 1) + 1] = np.sum(delta, axis=0)
+        if l > 1:
+            W = params[2 * (l - 1)]
+            delta = (delta @ W.T) * g_prime(Zs[l - 2])
+    
+    return grads
 
 
 def grad_check(sizes, act, rng, eps=1e-6):
