@@ -132,8 +132,12 @@ def match_and_copy_head(beta):
         block (and nothing else).
     Same pattern as previous_token_head: each of the three matrices is zero except for
     one identity block. Decide which block each one reads (and, for W_V, writes)."""
-    # TODO: implement
-    raise NotImplementedError
+    W_Q, W_K, W_V = np.zeros((D, VOCAB)), np.zeros((D, VOCAB)), np.zeros((D, D))
+    W_Q[TOK, :] = beta * np.eye(VOCAB)
+    W_K[PREV, :] = np.eye(VOCAB)
+    W_V[TOK, OUT] = np.eye(VOCAB)
+    
+    return W_Q, W_K, W_V
 
 
 def run_circuit(seq, beta, use_pos=True):
