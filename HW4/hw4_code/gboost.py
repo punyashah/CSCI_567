@@ -127,8 +127,19 @@ def boost(X, y, rounds, nu):
       2. h_b = fit_stump(X, r): a stump fit to the residuals by least squares;
       3. f_b = f_{b-1} + nu * h_b   (use stump_predict).
     Return (f0, stumps): the constant and the list of the stumps h_b."""
-    # TODO: implement
-    raise NotImplementedError
+    n_plus = np.sum(y == 1)
+    n_minus = np.sum(y == -1)
+    f0 = np.log(n_plus / n_minus)
+    f = np.full(len(y), f0)
+    stumps = []
+    
+    for _ in range(rounds):
+        r = neg_gradient(f, y)
+        h = fit_stump(X, r)
+        stumps.append(h)
+        f = f + nu * stump_predict(h, X)
+    
+    return f0, stumps
 
 
 def staged_scores(f0, stumps, nu, X):
