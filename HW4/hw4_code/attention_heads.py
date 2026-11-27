@@ -57,8 +57,17 @@ def attention_weights(Q, K, causal):
     """P = softmax(Q K^T / sqrt(D_K) + M), softmax over each ROW, D_K = Q.shape[1].
     If causal, M[t, s] = -inf for s > t (and 0 otherwise); else M = 0.
     Subtract each row's max before exponentiating. Returns P, shape (T, T)."""
-    # TODO: implement
-    raise NotImplementedError
+    D_K = Q.shape[1]
+    scores = Q @ K.T / np.sqrt(D_K)
+    
+    if causal:
+        for t in range(scores.shape[0]):
+            scores[t, t + 1:] = -np.inf
+    
+    scores = scores - np.max(scores, axis=1, keepdims=True)
+    P = np.exp(scores)
+
+    return P / np.sum(P, axis=1, keepdims=True)
 
 
 def attention_layer(X, W_Q, W_K, W_V, causal=True):
