@@ -59,7 +59,7 @@ def attention_weights(Q, K, causal):
     Subtract each row's max before exponentiating. Returns P, shape (T, T)."""
     D_K = Q.shape[1]
     scores = Q @ K.T / np.sqrt(D_K)
-    
+
     if causal:
         for t in range(scores.shape[0]):
             scores[t, t + 1:] = -np.inf
@@ -74,8 +74,13 @@ def attention_layer(X, W_Q, W_K, W_V, causal=True):
     """One attention head with a residual connection: return (X + P V, P), where
     Q = X W_Q, K = X W_K, V = X W_V and P = attention_weights(Q, K, causal).
     Here W_V is D x D, so that P V can be added to X."""
-    # TODO: implement
-    raise NotImplementedError
+    Q = X @ W_Q
+    K = X @ W_K
+    V = X @ W_V
+    
+    P = attention_weights(Q, K, causal)
+
+    return X + P @ V, P
 
 
 # ============================================================
