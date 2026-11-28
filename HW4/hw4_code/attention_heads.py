@@ -57,6 +57,7 @@ def attention_weights(Q, K, causal):
     """P = softmax(Q K^T / sqrt(D_K) + M), softmax over each ROW, D_K = Q.shape[1].
     If causal, M[t, s] = -inf for s > t (and 0 otherwise); else M = 0.
     Subtract each row's max before exponentiating. Returns P, shape (T, T)."""
+    # TODO: implement
     D_K = Q.shape[1]
     scores = Q @ K.T / np.sqrt(D_K)
 
@@ -74,6 +75,7 @@ def attention_layer(X, W_Q, W_K, W_V, causal=True):
     """One attention head with a residual connection: return (X + P V, P), where
     Q = X W_Q, K = X W_K, V = X W_V and P = attention_weights(Q, K, causal).
     Here W_V is D x D, so that P V can be added to X."""
+    # TODO: implement
     Q = X @ W_Q
     K = X @ W_K
     V = X @ W_V
@@ -132,6 +134,7 @@ def match_and_copy_head(beta):
         block (and nothing else).
     Same pattern as previous_token_head: each of the three matrices is zero except for
     one identity block. Decide which block each one reads (and, for W_V, writes)."""
+    # TODO: implement
     W_Q, W_K, W_V = np.zeros((D, VOCAB)), np.zeros((D, VOCAB)), np.zeros((D, D))
     W_Q[TOK, :] = beta * np.eye(VOCAB)
     W_K[PREV, :] = np.eye(VOCAB)

@@ -86,7 +86,7 @@ def backward(params, Xs, Zs, y, act):
     as an (n, 1) matrix. Then for l = L..1:  Delta_l = (Delta_{l+1} W_{l+1}^T) * g'(Z_l),
     and for every l:  dW_l = X_{l-1}^T Delta_l,  db_l = column sums of Delta_l.
     Compute sigma(Z_{L+1}) without overflow."""
-
+    # TODO: implement
     g_prime = ACTS[act][1]
     n = y.shape[0]
     n_layers = len(params) // 2
@@ -162,6 +162,7 @@ def momentum_step(params, grads, state, eta, rho=0.9):
 def adam_step(params, grads, state, eta, beta1=0.9, beta2=0.999, eps=1e-8):
     """Adam (Lecture 07), with bias correction, in place.
     `state` is None on the first call; return the new state (t, list of m, list of v)."""
+    # TODO: implement
     if state is None:
         ms = [np.zeros_like(p) for p in params]
         vs = [np.zeros_like(p) for p in params]
