@@ -114,9 +114,13 @@ def neg_gradient(f, y):
     """r_i = - d/df log(1 + exp(-y_i f)) at f = f_i (your formula from 2.1): the residual
     between the 0/1 label and the predicted probability sigma(f_i).
     Must not overflow for large |f|."""
-    # TODO: implement
     z = y * f
-    return y * np.exp(-np.maximum(z, 0)) / (1.0 + np.exp(-np.abs(z)))
+    prob_pos_err = np.where(
+        z >= 0,
+        np.exp(-z) / (1.0 + np.exp(-z)),
+        1.0 / (1.0 + np.exp(-z)),
+    )
+    return y * prob_pos_err
 
 
 def boost(X, y, rounds, nu):
@@ -128,19 +132,18 @@ def boost(X, y, rounds, nu):
       2. h_b = fit_stump(X, r): a stump fit to the residuals by least squares;
       3. f_b = f_{b-1} + nu * h_b   (use stump_predict).
     Return (f0, stumps): the constant and the list of the stumps h_b."""
-    # TODO: implement
-    n_plus = np.sum(y == 1)
-    n_minus = np.sum(y == -1)
-    f0 = np.log(n_plus / n_minus)
-    f = np.full(len(y), f0)
+    n_plus = np.sum(y > 0)
+    n_minus = np.sum(y < 0)
+    f0 = float(np.log(n_plus / n_minus))
+
+    f = np.full(len(y), f0, dtype=float)
     stumps = []
-    
     for _ in range(rounds):
         r = neg_gradient(f, y)
-        h = fit_stump(X, r)
-        stumps.append(h)
-        f = f + nu * stump_predict(h, X)
-    
+        stump = fit_stump(X, r)
+        stumps.append(stump)
+        f = f + nu * stump_predict(stump, X)
+
     return f0, stumps
 
 
