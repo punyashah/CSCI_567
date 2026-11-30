@@ -115,15 +115,8 @@ def neg_gradient(f, y):
     between the 0/1 label and the predicted probability sigma(f_i).
     Must not overflow for large |f|."""
     z = y * f
-    pos_mask = z >= 0
-    z_pos = np.where(pos_mask, z, 0.0)
-    z_neg = np.where(~pos_mask, z, 0.0)
-    prob_pos_err = np.where(
-        pos_mask,
-        np.exp(-z_pos) / (1.0 + np.exp(-z_pos)),
-        1.0 / (1.0 + np.exp(-z_neg)),
-    )
-    return y * prob_pos_err
+    a = np.exp(-np.abs(z))
+    return y * np.where(z >= 0, a / (1.0 + a), 1.0 / (1.0 + a))
 
 
 def boost(X, y, rounds, nu):
